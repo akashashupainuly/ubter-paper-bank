@@ -1,0 +1,61 @@
+name: Build and deploy UBTER Paper Bank
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code lo
+        uses: actions/checkout@v4
+
+      - name: Source packet kholo
+        run: unzip -o ubter-paper-bank-source.zip
+
+      - name: Flutter lagao
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Dependencies lao
+        run: flutter pub get
+
+      - name: Web build banao (262 papers wali list ke saath)
+        run: flutter build web --release --base-href /ubter-paper-bank/ --no-tree-shake-icons
+
+      - name: Privacy / About / Contact page build mein daalo
+        run: |
+          cp site-pages/privacy.html site-pages/about.html site-pages/contact.html build/web/
+          cp site-pages/ads.txt build/web/ || true
+
+      - name: Pages ke liye taiyaar karo
+        uses: actions/configure-pages@v5
+
+      - name: Build upload karo
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: GitHub Pages par live karo
+        id: deployment
+        uses: actions/deploy-pages@v4
