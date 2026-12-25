@@ -38,7 +38,7 @@ jobs:
 
       - name: Privacy / About / Contact page build mein daalo
         run: |
-          cp site-pages/privacy.html site-pages/about.html site-pages/contact.html build/web/
+          cp site-pages/*.html build/web/
           cp google6263e498ebc186bf.html build/web/
           cp sitemap.xml build/web/
           cp site-pages/ads.txt build/web/ || true
